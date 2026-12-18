@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "port": 4173,
+  "start": "bash scripts/preview-app.sh start",
+  "install": [
+    {
+      "name": "Install locked Node dependencies",
+      "check": "test -x node_modules/.bin/next && cmp -s package-lock.json node_modules/.verifyx-package-lock",
+      "run": "npm ci && cp package-lock.json node_modules/.verifyx-package-lock"
+    }
+  ],
+  "services": [
+    {
+      "name": "Isolated PostgreSQL 14",
+      "check": "bash scripts/preview-db.sh ready",
+      "install": "test -x /usr/lib/postgresql/14/bin/pg_ctl || (apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql-14)",
+      "start": "bash scripts/preview-db.sh start",
+      "ready": "bash scripts/preview-db.sh ready"
+    }
+  ],
+  "build": [
+    {
+      "name": "Apply redemptions schema and load synthetic preview data",
+      "run": "bash scripts/preview-app.sh prepare"
+    },
+    { "name": "Build VerifyX preview", "run": "bash scripts/preview-app.sh build" }
+  ]
+}

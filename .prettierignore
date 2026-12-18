@@ -1,0 +1,7 @@
+node_modules
+.next
+.next-preview
+next-env.d.ts
+package-lock.json
+.skills
+.revolte/verifyx-private
